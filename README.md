@@ -65,6 +65,8 @@ fedcat/
 data/
   catalogs/
   node-directory.json
+docs/
+  catalog-index-ui-clickable.html
 tests/
 docker-compose.yml
 pyproject.toml
@@ -74,7 +76,7 @@ Makefile
 ## Install
 
 ```bash
-cd /Users/junda_huang/wuppertal_work/federated-catalog-crawler
+cd federated-catalog-crawler
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
@@ -149,6 +151,15 @@ Open the catalog index UI:
 http://127.0.0.1:8000/
 ```
 
+A standalone clickable documentation snapshot is also available at:
+
+```text
+docs/catalog-index-ui-clickable.html
+```
+
+That file embeds the current demo dataset/status/provider snapshot, so it can
+be opened directly from the repository without running GraphDB or FastAPI.
+
 Routes:
 
 ```text
@@ -164,6 +175,9 @@ GET /status
 The UI is served by FastAPI from `fedcat/ui/` and only uses the discovery API
 over HTTP/JSON. It does not query GraphDB, construct SPARQL, or import any
 storage client.
+
+The documentation snapshot in `docs/` follows the same visual design as the
+served UI, but uses embedded static data for offline review.
 
 ## Mock Federation
 
@@ -210,7 +224,7 @@ Namespaces:
 | `odrl` | `http://www.w3.org/ns/odrl/2/` |
 | `cx` | `https://w3id.org/cx#` |
 
-Construct-DCAT terms used from the existing local demo vocabulary:
+Construct-DCAT terms used by the prototype:
 
 - `cx:AASDataset`
 - `cx:BIMDataset`
@@ -260,7 +274,7 @@ The orchestrator, parser, sink, SPARQL queries, discovery service, API, and test
 - Revocation and wallet integration.
 - Production scheduling/execution plans.
 - Precision/recall/F1 evaluation.
-- UI beyond CLI and JSON API.
+- Production frontend build tooling.
 - New `cx:` vocabulary invention.
 
 ## Definition Of Done

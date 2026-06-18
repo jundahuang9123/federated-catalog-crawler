@@ -36,7 +36,7 @@ class AppSettings(BaseModel):
     node_directory_path: Path = NODE_DIRECTORY_PATH
     identity: CrawlerIdentity = Field(
         default_factory=lambda: CrawlerIdentity(
-            did="did:web:example.org:participants:junda-crawler",
+            did="did:web:example.org:participants:demo-crawler",
             membership_vc={"type": "MembershipCredential", "stub": True},
         )
     )
@@ -63,4 +63,3 @@ def load_node_directory(path: Path = NODE_DIRECTORY_PATH) -> NodeDirectory:
 
 def default_settings() -> AppSettings:
     return AppSettings()
-

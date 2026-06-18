@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalog Index</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #18202a;
+      --muted: #667085;
+      --line: #d9dee7;
+      --line-strong: #c2cad6;
+      --blue: #1d4ed8;
+      --green: #16803c;
+      --amber: #a15c00;
+      --red: #b42318;
+      --soft-blue: #eaf1ff;
+      --soft-green: #eaf7ee;
+      --soft-amber: #fff4df;
+      --soft-red: #fff0ed;
+      --shadow: 0 18px 40px rgba(20, 32, 45, 0.16);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .topbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px clamp(18px, 4vw, 42px);
+      background: #17202b;
+      color: #f8fafc;
+      border-bottom: 1px solid #0f1720;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 180px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.2;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: #b7c3d2;
+      font-size: 13px;
+    }
+
+    .statusline {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+      color: #dce5f0;
+      font-size: 14px;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #8996a6;
+      box-shadow: 0 0 0 4px rgba(137, 150, 166, 0.18);
+      flex: 0 0 auto;
+    }
+
+    .led.ok {
+      background: #32d583;
+      box-shadow: 0 0 0 4px rgba(50, 213, 131, 0.18);
+    }
+
+    .led.warn {
+      background: #fdb022;
+      box-shadow: 0 0 0 4px rgba(253, 176, 34, 0.22);
+    }
+
+    .refresh {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-radius: 8px;
+      min-height: 36px;
+      padding: 0 13px;
+    }
+
+    .refresh:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(150px, 190px));
+      gap: 12px;
+      padding: 18px clamp(18px, 4vw, 42px);
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .control input,
+    .control select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 0 11px;
+    }
+
+    .content {
+      padding: 22px clamp(18px, 4vw, 42px) 34px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .banner {
+      display: none;
+      border: 1px solid #ffc9c0;
+      background: var(--soft-red);
+      color: var(--red);
+      border-radius: 8px;
+      padding: 13px 14px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .banner.visible {
+      display: block;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .status-detail {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .status-detail.warn {
+      border-color: #ffd79a;
+      background: var(--soft-amber);
+      color: #7a4600;
+    }
+
+    .table-wrap {
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #fbfcfe;
+    }
+
+    tbody tr {
+      transition: background 120ms ease;
+    }
+
+    tbody tr:hover,
+    tbody tr:focus-within {
+      background: #f4f8ff;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .row-button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      padding: 0;
+      min-height: 24px;
+    }
+
+    .title-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .title-cell strong,
+    .title-cell span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .title-cell span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 10px;
+      max-width: 100%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill.bim {
+      color: #194185;
+      background: var(--soft-blue);
+    }
+
+    .pill.aas {
+      color: var(--green);
+      background: var(--soft-green);
+    }
+
+    .pill.plain {
+      color: #475467;
+      background: #eef1f5;
+    }
+
+    .pill.policy {
+      color: var(--amber);
+      background: var(--soft-amber);
+    }
+
+    .pill.none {
+      color: var(--muted);
+      background: #f1f3f6;
+    }
+
+    .empty {
+      display: none;
+      background: var(--panel);
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .empty.visible {
+      display: block;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+      z-index: 10;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(480px, 100vw);
+      height: 100vh;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transform: translateX(102%);
+      transition: transform 180ms ease;
+      z-index: 11;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-header {
+      min-height: 70px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .drawer-header span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .close {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .drawer-body {
+      overflow: auto;
+      padding: 20px;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .section {
+      display: grid;
+      gap: 10px;
+    }
+
+    .section h3 {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 8px 12px;
+      font-size: 14px;
+    }
+
+    .kv dt {
+      color: var(--muted);
+    }
+
+    .kv dd {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .callout {
+      border: 1px solid #b8d3ff;
+      background: var(--soft-blue);
+      color: #1b3d7a;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .loading {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .statusline {
+        justify-content: flex-start;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      th:nth-child(4),
+      td:nth-child(4) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .controls,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      th,
+      td {
+        padding: 12px 10px;
+      }
+
+      th:nth-child(3),
+      td:nth-child(3),
+      th:nth-child(5),
+      td:nth-child(5) {
+        display: none;
+      }
+
+      .kv {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Catalog Index</h1>
+        <span>Federated Construct-X datasets</span>
+      </div>
+      <div class="statusline" aria-live="polite">
+        <span id="statusLed" class="led"></span>
+        <span id="statusText">Loading status</span>
+        <button id="refreshButton" class="refresh" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Catalog filters">
+      <div class="control">
+        <label for="searchInput">Search</label>
+        <input id="searchInput" type="search" placeholder="Dataset, connector, participant">
+      </div>
+      <div class="control">
+        <label for="typeFilter">Type</label>
+        <select id="typeFilter">
+          <option value="all">All types</option>
+          <option value="BIMDataset">BIMDataset</option>
+          <option value="AASDataset">AASDataset</option>
+          <option value="plain">Plain DCAT</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="connectorFilter">Connector</label>
+        <select id="connectorFilter">
+          <option value="all">All connectors</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="policyFilter">Policy</label>
+        <select id="policyFilter">
+          <option value="all">Any policy</option>
+          <option value="with">With policy</option>
+          <option value="without">Without policy</option>
+        </select>
+      </div>
+    </section>
+
+    <main class="content">
+      <div id="errorBanner" class="banner" role="alert"></div>
+
+      <section class="summary" aria-label="Dataset summary">
+        <div class="metric">
+          <span>Visible</span>
+          <strong id="visibleCount">0</strong>
+        </div>
+        <div class="metric">
+          <span>BIM</span>
+          <strong id="bimCount">0</strong>
+        </div>
+        <div class="metric">
+          <span>AAS</span>
+          <strong id="aasCount">0</strong>
+        </div>
+        <div class="metric">
+          <span>Policies</span>
+          <strong id="policyCount">0</strong>
+        </div>
+      </section>
+
+      <div id="statusDetail" class="status-detail">Waiting for crawl status.</div>
+
+      <section class="table-wrap" aria-label="Catalog datasets">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 42%;">Dataset</th>
+              <th style="width: 15%;">Type</th>
+              <th style="width: 16%;">Connector</th>
+              <th style="width: 19%;">Participant</th>
+              <th style="width: 8%;">Policy</th>
+            </tr>
+          </thead>
+          <tbody id="datasetRows"></tbody>
+        </table>
+      </section>
+
+      <div id="emptyState" class="empty"></div>
+    </main>
+  </div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle">Dataset</h2>
+        <span id="drawerSubtitle"></span>
+      </div>
+      <button id="closeDrawer" class="close" type="button" aria-label="Close details">x</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <script>
+    const API = "";
+    const SNAPSHOT_DATASETS = [
+      {"dataset_iri":"https://example.org/fedcat/dataset/D1","identifier":"D1","title":"IFC wall model for Building A","dataset_type":"https://w3id.org/cx#BIMDataset","connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","dsp_endpoint":"https://connector-a.example/dsp","policy_iri":"https://example.org/fedcat/policy/D1"},
+      {"dataset_iri":"https://example.org/fedcat/dataset/D2","identifier":"D2","title":"AAS pump operational submodel","dataset_type":"https://w3id.org/cx#AASDataset","connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","dsp_endpoint":"https://connector-a.example/dsp","policy_iri":null},
+      {"dataset_iri":"https://example.org/fedcat/dataset/D3","identifier":"D3","title":"Plain construction site weather observations","dataset_type":"http://www.w3.org/ns/dcat#Dataset","connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","dsp_endpoint":"https://connector-a.example/dsp","policy_iri":null},
+      {"dataset_iri":"https://example.org/fedcat/dataset/D5","identifier":"D5","title":"IFC wall standard case renovation model","dataset_type":"https://w3id.org/cx#BIMDataset","connector_id":"connector-b","participant_id":"did:web:participants.example:construct-b","dsp_endpoint":"https://connector-b.example/dsp","policy_iri":"https://example.org/fedcat/policy/D5"},
+      {"dataset_iri":"https://example.org/fedcat/dataset/D6","identifier":"D6","title":"AAS HVAC maintenance submodel","dataset_type":"https://w3id.org/cx#AASDataset","connector_id":"connector-b","participant_id":"did:web:participants.example:construct-b","dsp_endpoint":"https://connector-b.example/dsp","policy_iri":null},
+      {"dataset_iri":"https://example.org/fedcat/dataset/D7","identifier":"D7","title":"Unanchored maintenance spreadsheet","dataset_type":"http://www.w3.org/ns/dcat#Dataset","connector_id":"connector-c","participant_id":"did:web:participants.example:construct-c","dsp_endpoint":"https://connector-c.example/dsp","policy_iri":null},
+      {"dataset_iri":"https://example.org/fedcat/dataset/D8","identifier":"D8","title":"IFC wall elemented case as-built model","dataset_type":"https://w3id.org/cx#BIMDataset","connector_id":"connector-c","participant_id":"did:web:participants.example:construct-c","dsp_endpoint":"https://connector-c.example/dsp","policy_iri":null}
+    ];
+    const SNAPSHOT_STATUS = {"last_crawl":"2026-06-18T20:49:23.633435Z","connectors":[{"connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","status":"ok","dataset_count":3,"aas_count":1,"bim_count":1,"message":"connector-a -> 3 datasets (1 AAS, 1 BIM)","warnings":[],"last_seen":"2026-06-18T20:49:23.551622Z"},{"connector_id":"connector-b","participant_id":"did:web:participants.example:construct-b","status":"ok","dataset_count":2,"aas_count":1,"bim_count":1,"message":"connector-b -> 2 datasets (1 AAS, 1 BIM)","warnings":[],"last_seen":"2026-06-18T20:49:23.597340Z"},{"connector_id":"connector-c","participant_id":"did:web:participants.example:construct-c","status":"ok","dataset_count":2,"aas_count":0,"bim_count":1,"message":"connector-c -> 2 datasets (0 AAS, 1 BIM)","warnings":[],"last_seen":"2026-06-18T20:49:23.633422Z"},{"connector_id":"connector-d-dead","participant_id":"did:web:participants.example:construct-d","status":"unavailable","dataset_count":0,"aas_count":0,"bim_count":0,"message":"Mock node is marked dead: connector-d-dead","warnings":[],"last_seen":null}]};
+    const SNAPSHOT_PROVIDERS = {
+      "D1": {"dataset_iri":"https://example.org/fedcat/dataset/D1","identifier":"D1","title":"IFC wall model for Building A","connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","dsp_endpoint":"https://connector-a.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."},
+      "D2": {"dataset_iri":"https://example.org/fedcat/dataset/D2","identifier":"D2","title":"AAS pump operational submodel","connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","dsp_endpoint":"https://connector-a.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."},
+      "D3": {"dataset_iri":"https://example.org/fedcat/dataset/D3","identifier":"D3","title":"Plain construction site weather observations","connector_id":"connector-a","participant_id":"did:web:participants.example:construct-a","dsp_endpoint":"https://connector-a.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."},
+      "D5": {"dataset_iri":"https://example.org/fedcat/dataset/D5","identifier":"D5","title":"IFC wall standard case renovation model","connector_id":"connector-b","participant_id":"did:web:participants.example:construct-b","dsp_endpoint":"https://connector-b.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."},
+      "D6": {"dataset_iri":"https://example.org/fedcat/dataset/D6","identifier":"D6","title":"AAS HVAC maintenance submodel","connector_id":"connector-b","participant_id":"did:web:participants.example:construct-b","dsp_endpoint":"https://connector-b.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."},
+      "D7": {"dataset_iri":"https://example.org/fedcat/dataset/D7","identifier":"D7","title":"Unanchored maintenance spreadsheet","connector_id":"connector-c","participant_id":"did:web:participants.example:construct-c","dsp_endpoint":"https://connector-c.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."},
+      "D8": {"dataset_iri":"https://example.org/fedcat/dataset/D8","identifier":"D8","title":"IFC wall elemented case as-built model","connector_id":"connector-c","participant_id":"did:web:participants.example:construct-c","dsp_endpoint":"https://connector-c.example/dsp","note":"Provider is derived from catalog provenance: the named graph that served the dataset. It is not authoritative membership registry data."}
+    };
+    let DATASETS = [];
+    let STATUS = null;
+    let loading = false;
+
+    const els = {
+      statusLed: document.getElementById("statusLed"),
+      statusText: document.getElementById("statusText"),
+      refreshButton: document.getElementById("refreshButton"),
+      searchInput: document.getElementById("searchInput"),
+      typeFilter: document.getElementById("typeFilter"),
+      connectorFilter: document.getElementById("connectorFilter"),
+      policyFilter: document.getElementById("policyFilter"),
+      errorBanner: document.getElementById("errorBanner"),
+      statusDetail: document.getElementById("statusDetail"),
+      visibleCount: document.getElementById("visibleCount"),
+      bimCount: document.getElementById("bimCount"),
+      aasCount: document.getElementById("aasCount"),
+      policyCount: document.getElementById("policyCount"),
+      datasetRows: document.getElementById("datasetRows"),
+      emptyState: document.getElementById("emptyState"),
+      drawer: document.getElementById("drawer"),
+      drawerBackdrop: document.getElementById("drawerBackdrop"),
+      drawerTitle: document.getElementById("drawerTitle"),
+      drawerSubtitle: document.getElementById("drawerSubtitle"),
+      drawerBody: document.getElementById("drawerBody"),
+      closeDrawer: document.getElementById("closeDrawer"),
+    };
+
+    boot();
+
+    function boot() {
+      [els.searchInput, els.typeFilter, els.connectorFilter, els.policyFilter].forEach((control) => {
+        control.addEventListener("input", render);
+      });
+      els.refreshButton.addEventListener("click", load);
+      els.closeDrawer.addEventListener("click", closeDrawer);
+      els.drawerBackdrop.addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeDrawer();
+      });
+      load();
+    }
+
+    async function load() {
+      if (loading) return;
+      loading = true;
+      els.refreshButton.disabled = true;
+      els.refreshButton.textContent = "Refreshing";
+      hideError();
+      try {
+        DATASETS = normalizeDatasets(SNAPSHOT_DATASETS);
+        STATUS = SNAPSHOT_STATUS;
+        renderConnectorOptions();
+        renderStatusBar(STATUS);
+        render();
+      } catch (error) {
+        DATASETS = [];
+        STATUS = null;
+        renderStatusBar(null);
+        renderConnectorOptions();
+        render();
+        showError(`Could not reach the discovery API: ${error.message}. Is the crawler running and a crawl completed?`);
+      } finally {
+        loading = false;
+        els.refreshButton.disabled = false;
+        els.refreshButton.textContent = "Refresh";
+      }
+    }
+
+    function normalizeDatasets(rows) {
+      return rows.map((row) => ({
+        id: row.identifier || row.dataset_iri,
+        title: row.title || row.identifier || row.dataset_iri,
+        iri: row.dataset_iri,
+        type: shortType(row.dataset_type),
+        rawType: row.dataset_type || "",
+        connector: row.connector_id,
+        participant: row.participant_id,
+        dsp: row.dsp_endpoint,
+        policy: Boolean(row.policy_iri),
+        policyIri: row.policy_iri,
+      }));
+    }
+
+    function shortType(iri) {
+      if (!iri) return "plain";
+      if (iri.endsWith("BIMDataset")) return "BIMDataset";
+      if (iri.endsWith("AASDataset")) return "AASDataset";
+      return "plain";
+    }
+
+    function renderConnectorOptions() {
+      const current = els.connectorFilter.value;
+      const connectors = new Set(DATASETS.map((dataset) => dataset.connector));
+      if (STATUS && Array.isArray(STATUS.connectors)) {
+        STATUS.connectors.forEach((connector) => connectors.add(connector.connector_id));
+      }
+      const sorted = Array.from(connectors).filter(Boolean).sort();
+      els.connectorFilter.innerHTML = '<option value="all">All connectors</option>';
+      sorted.forEach((connector) => {
+        const option = document.createElement("option");
+        option.value = connector;
+        option.textContent = connector;
+        els.connectorFilter.appendChild(option);
+      });
+      els.connectorFilter.value = sorted.includes(current) ? current : "all";
+    }
+
+    function renderStatusBar(status) {
+      els.statusLed.className = "led";
+      if (!status || !status.last_crawl) {
+        els.statusText.textContent = "No crawl recorded";
+        els.statusDetail.className = "status-detail";
+        els.statusDetail.textContent = "No catalogs indexed yet - run make crawl.";
+        return;
+      }
+
+      const connectors = status.connectors || [];
+      const reachable = connectors.filter((connector) => connector.status === "ok");
+      const unavailable = connectors.filter((connector) => connector.status !== "ok");
+      const total = connectors.length;
+      els.statusLed.classList.add(unavailable.length ? "warn" : "ok");
+      els.statusText.textContent = `${reachable.length} of ${total} connectors reachable - crawled ${relativeTime(status.last_crawl)}`;
+
+      if (unavailable.length) {
+        els.statusDetail.className = "status-detail warn";
+        els.statusDetail.textContent = `${unavailable.length} connector unavailable: ${unavailable.map((item) => item.connector_id).join(", ")}`;
+      } else {
+        els.statusDetail.className = "status-detail";
+        els.statusDetail.textContent = `All indexed connectors reachable. Last crawl: ${formatDate(status.last_crawl)}.`;
+      }
+    }
+
+    function render() {
+      const rows = filteredDatasets();
+      els.visibleCount.textContent = String(rows.length);
+      els.bimCount.textContent = String(DATASETS.filter((dataset) => dataset.type === "BIMDataset").length);
+      els.aasCount.textContent = String(DATASETS.filter((dataset) => dataset.type === "AASDataset").length);
+      els.policyCount.textContent = String(DATASETS.filter((dataset) => dataset.policy).length);
+
+      els.datasetRows.innerHTML = rows.map(rowHtml).join("");
+      els.datasetRows.querySelectorAll("tr[data-id]").forEach((row) => {
+        row.addEventListener("click", () => openDrawer(row.dataset.id));
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openDrawer(row.dataset.id);
+          }
+        });
+      });
+
+      renderEmptyState(rows);
+    }
+
+    function filteredDatasets() {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const type = els.typeFilter.value;
+      const connector = els.connectorFilter.value;
+      const policy = els.policyFilter.value;
+
+      return DATASETS.filter((dataset) => {
+        const searchable = [
+          dataset.id,
+          dataset.title,
+          dataset.iri,
+          dataset.type,
+          dataset.connector,
+          dataset.participant,
+          dataset.dsp,
+        ].join(" ").toLowerCase();
+        if (query && !searchable.includes(query)) return false;
+        if (type !== "all" && dataset.type !== type) return false;
+        if (connector !== "all" && dataset.connector !== connector) return false;
+        if (policy === "with" && !dataset.policy) return false;
+        if (policy === "without" && dataset.policy) return false;
+        return true;
+      });
+    }
+
+    function rowHtml(dataset) {
+      return `
+        <tr data-id="${escapeAttr(dataset.id)}" tabindex="0">
+          <td>
+            <button class="row-button" type="button" tabindex="-1">
+              <span class="title-cell">
+                <strong>${escapeHtml(dataset.title)}</strong>
+                <span>${escapeHtml(dataset.id)}</span>
+              </span>
+            </button>
+          </td>
+          <td>${typePill(dataset.type)}</td>
+          <td>${escapeHtml(dataset.connector)}</td>
+          <td>${escapeHtml(dataset.participant)}</td>
+          <td>${dataset.policy ? '<span class="pill policy">Yes</span>' : '<span class="pill none">No</span>'}</td>
+        </tr>
+      `;
+    }
+
+    function typePill(type) {
+      if (type === "BIMDataset") return '<span class="pill bim">BIMDataset</span>';
+      if (type === "AASDataset") return '<span class="pill aas">AASDataset</span>';
+      return '<span class="pill plain">Plain</span>';
+    }
+
+    function renderEmptyState(rows) {
+      if (DATASETS.length === 0 && STATUS && !STATUS.last_crawl) {
+        els.emptyState.textContent = "No catalogs indexed yet - run make crawl.";
+        els.emptyState.classList.add("visible");
+        return;
+      }
+      if (DATASETS.length === 0) {
+        els.emptyState.textContent = "No datasets returned by the discovery API.";
+        els.emptyState.classList.add("visible");
+        return;
+      }
+      if (rows.length === 0) {
+        els.emptyState.textContent = "No datasets match the current filters.";
+        els.emptyState.classList.add("visible");
+        return;
+      }
+      els.emptyState.classList.remove("visible");
+      els.emptyState.textContent = "";
+    }
+
+    async function openDrawer(id) {
+      const dataset = DATASETS.find((item) => item.id === id || item.iri === id);
+      if (!dataset) return;
+      els.drawerTitle.textContent = dataset.title;
+      els.drawerSubtitle.textContent = dataset.iri;
+      els.drawerBody.innerHTML = datasetDetailHtml(dataset, '<div class="loading">Loading provider provenance.</div>');
+      els.drawer.classList.add("open");
+      els.drawerBackdrop.classList.add("open");
+      els.drawer.setAttribute("aria-hidden", "false");
+
+      try {
+        const provider = SNAPSHOT_PROVIDERS[dataset.id];
+        if (!provider) throw new Error(`provider snapshot missing for ${dataset.id}`);
+        els.drawerBody.innerHTML = datasetDetailHtml(dataset, providerHtml(provider));
+      } catch (error) {
+        els.drawerBody.innerHTML = datasetDetailHtml(
+          dataset,
+          `<div class="callout">Provider provenance could not be loaded: ${escapeHtml(error.message)}</div>`,
+        );
+      }
+    }
+
+    function closeDrawer() {
+      els.drawer.classList.remove("open");
+      els.drawerBackdrop.classList.remove("open");
+      els.drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function datasetDetailHtml(dataset, providerBlock) {
+      return `
+        <section class="section">
+          <h3>Dataset</h3>
+          <dl class="kv">
+            <dt>Identifier</dt><dd>${escapeHtml(dataset.id)}</dd>
+            <dt>Type</dt><dd>${typePill(dataset.type)}</dd>
+            <dt>Connector</dt><dd>${escapeHtml(dataset.connector)}</dd>
+            <dt>Policy</dt><dd>${dataset.policy ? escapeHtml(dataset.policyIri || "Available") : "None declared"}</dd>
+          </dl>
+        </section>
+        <section class="section">
+          <h3>Provider</h3>
+          ${providerBlock}
+        </section>
+      `;
+    }
+
+    function providerHtml(provider) {
+      return `
+        <dl class="kv">
+          <dt>Connector</dt><dd>${escapeHtml(provider.connector_id)}</dd>
+          <dt>Participant</dt><dd>${escapeHtml(provider.participant_id)}</dd>
+          <dt>DSP endpoint</dt><dd>${escapeHtml(provider.dsp_endpoint)}</dd>
+        </dl>
+        <div class="callout">${escapeHtml(provider.note)}</div>
+      `;
+    }
+
+    function showError(message) {
+      els.errorBanner.textContent = message;
+      els.errorBanner.classList.add("visible");
+    }
+
+    function hideError() {
+      els.errorBanner.textContent = "";
+      els.errorBanner.classList.remove("visible");
+    }
+
+    function relativeTime(iso) {
+      if (!iso) return "never";
+      const then = new Date(iso).getTime();
+      if (Number.isNaN(then)) return "unknown";
+      const seconds = Math.max(0, Math.round((Date.now() - then) / 1000));
+      if (seconds < 45) return "just now";
+      const minutes = Math.round(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.round(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.round(hours / 24);
+      return `${days}d ago`;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "never";
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return "unknown";
+      return date.toLocaleString(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[char]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, "&#96;");
+    }
+  </script>
+</body>
+</html>
