@@ -1,0 +1,39 @@
+{
+  "@context": {
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "cx": "https://w3id.org/cx#",
+    "ex": "https://example.org/fedcat/",
+    "ifc": "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2_TC1/OWL#",
+    "bot": "https://w3id.org/bot#",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:catalog-connector-c",
+      "@type": "dcat:Catalog",
+      "dcterms:title": "Connector C mixed asset catalog",
+      "dcat:dataset": [
+        {"@id": "ex:dataset/D7"},
+        {"@id": "ex:dataset/D8"}
+      ]
+    },
+    {
+      "@id": "ex:dataset/D7",
+      "@type": "dcat:Dataset",
+      "dcterms:identifier": "D7",
+      "dcterms:title": "Unanchored maintenance spreadsheet"
+    },
+    {
+      "@id": "ex:dataset/D8",
+      "@type": "cx:BIMDataset",
+      "dcterms:identifier": "D8",
+      "dcterms:title": "IFC wall elemented case as-built model",
+      "cx:describesAssetType": {"@id": "ifc:IfcWallElementedCase"},
+      "cx:usesOntology": {"@id": "bot:"},
+      "cx:alignsWithConcept": {"@id": "ex:concept/wall"}
+    }
+  ]
+}
+

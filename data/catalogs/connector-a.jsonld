@@ -1,0 +1,59 @@
+{
+  "@context": {
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "cx": "https://w3id.org/cx#",
+    "ex": "https://example.org/fedcat/",
+    "ifc": "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2_TC1/OWL#",
+    "bot": "https://w3id.org/bot#",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:catalog-connector-a",
+      "@type": "dcat:Catalog",
+      "dcterms:title": "Connector A construction catalog",
+      "dcat:dataset": [
+        {"@id": "ex:dataset/D1"},
+        {"@id": "ex:dataset/D2"},
+        {"@id": "ex:dataset/D3"}
+      ]
+    },
+    {
+      "@id": "ex:dataset/D1",
+      "@type": "cx:BIMDataset",
+      "dcterms:identifier": "D1",
+      "dcterms:title": "IFC wall model for Building A",
+      "cx:describesAssetType": {"@id": "ifc:IfcWall"},
+      "cx:usesOntology": {"@id": "bot:"},
+      "cx:alignsWithConcept": {"@id": "ex:concept/wall"},
+      "odrl:hasPolicy": {"@id": "ex:policy/D1"}
+    },
+    {
+      "@id": "ex:policy/D1",
+      "@type": "odrl:Offer",
+      "dcterms:title": "Research-use offer for D1",
+      "odrl:permission": {
+        "odrl:target": {"@id": "ex:dataset/D1"},
+        "odrl:action": {"@id": "odrl:use"}
+      }
+    },
+    {
+      "@id": "ex:dataset/D2",
+      "@type": "cx:AASDataset",
+      "dcterms:identifier": "D2",
+      "dcterms:title": "AAS pump operational submodel",
+      "cx:hasAASSubmodel": {"@id": "https://example.org/aas/pump-17/operational-data"},
+      "cx:usesOntology": {"@id": "https://admin-shell.io/aas/3/0/"},
+      "cx:alignsWithConcept": {"@id": "ex:concept/pump"}
+    },
+    {
+      "@id": "ex:dataset/D3",
+      "@type": "dcat:Dataset",
+      "dcterms:identifier": "D3",
+      "dcterms:title": "Plain construction site weather observations"
+    }
+  ]
+}
+

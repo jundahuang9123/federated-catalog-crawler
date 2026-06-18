@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "connectorId": "connector-a",
+      "participantId": "did:web:participants.example:construct-a",
+      "dspEndpoint": "https://connector-a.example/dsp",
+      "mockFile": "catalogs/connector-a.jsonld"
+    },
+    {
+      "connectorId": "connector-b",
+      "participantId": "did:web:participants.example:construct-b",
+      "dspEndpoint": "https://connector-b.example/dsp",
+      "mockFile": "catalogs/connector-b.jsonld"
+    },
+    {
+      "connectorId": "connector-c",
+      "participantId": "did:web:participants.example:construct-c",
+      "dspEndpoint": "https://connector-c.example/dsp",
+      "mockFile": "catalogs/connector-c.jsonld"
+    },
+    {
+      "connectorId": "connector-d-dead",
+      "participantId": "did:web:participants.example:construct-d",
+      "dspEndpoint": "https://connector-d.example/dsp",
+      "mockFile": "catalogs/connector-d.jsonld",
+      "dead": true
+    }
+  ]
+}
+

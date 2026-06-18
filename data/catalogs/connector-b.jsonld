@@ -1,0 +1,52 @@
+{
+  "@context": {
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "cx": "https://w3id.org/cx#",
+    "ex": "https://example.org/fedcat/",
+    "ifc": "https://standards.buildingsmart.org/IFC/DEV/IFC4/ADD2_TC1/OWL#",
+    "bot": "https://w3id.org/bot#",
+    "skos": "http://www.w3.org/2004/02/skos/core#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:catalog-connector-b",
+      "@type": "dcat:Catalog",
+      "dcterms:title": "Connector B BIM and AAS catalog",
+      "dcat:dataset": [
+        {"@id": "ex:dataset/D5"},
+        {"@id": "ex:dataset/D6"}
+      ]
+    },
+    {
+      "@id": "ex:dataset/D5",
+      "@type": "cx:BIMDataset",
+      "dcterms:identifier": "D5",
+      "dcterms:title": "IFC wall standard case renovation model",
+      "cx:describesAssetType": {"@id": "ifc:IfcWallStandardCase"},
+      "cx:usesOntology": {"@id": "bot:"},
+      "cx:alignsWithConcept": {"@id": "ex:concept/wall"},
+      "odrl:hasPolicy": {"@id": "ex:policy/D5"}
+    },
+    {
+      "@id": "ex:policy/D5",
+      "@type": "odrl:Offer",
+      "dcterms:title": "Partner-use offer for D5",
+      "odrl:permission": {
+        "odrl:target": {"@id": "ex:dataset/D5"},
+        "odrl:action": {"@id": "odrl:use"}
+      }
+    },
+    {
+      "@id": "ex:dataset/D6",
+      "@type": "cx:AASDataset",
+      "dcterms:identifier": "D6",
+      "dcterms:title": "AAS HVAC maintenance submodel",
+      "cx:hasAASSubmodel": {"@id": "https://example.org/aas/hvac-42/maintenance"},
+      "cx:usesOntology": {"@id": "https://admin-shell.io/aas/3/0/"},
+      "cx:alignsWithConcept": {"@id": "ex:concept/hvac"}
+    }
+  ]
+}
+
