@@ -9,6 +9,7 @@ from fedcat.discovery.service import DiscoveryService
 from fedcat.seams.sink import MemoryCatalogSink
 from fedcat.seams.source import MockCatalogSource
 from fedcat.sparql.client import MemorySparqlClient
+from fedcat.sparql.queries import PREFIXES
 
 
 def _crawl_demo():
@@ -103,3 +104,12 @@ def test_discovery_layer_does_not_import_http_or_graphdb_clients():
 
     assert not forbidden.intersection(imports)
 
+
+def test_sparql_prefixes_are_unique_for_graphdb():
+    prefix_names = [
+        line.split()[1]
+        for line in PREFIXES.splitlines()
+        if line.startswith("PREFIX ")
+    ]
+
+    assert len(prefix_names) == len(set(prefix_names))

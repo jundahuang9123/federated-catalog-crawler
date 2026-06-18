@@ -1,7 +1,6 @@
 PREFIXES = """
 PREFIX dcat: <http://www.w3.org/ns/dcat#>
 PREFIX dct: <http://purl.org/dc/terms/>
-PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX odrl: <http://www.w3.org/ns/odrl/2/>
 PREFIX cx: <https://w3id.org/cx#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -16,7 +15,7 @@ SELECT DISTINCT ?dataset ?identifier ?title ?declaredType ?graph ?policy
 WHERE {
   GRAPH ?graph {
     ?dataset a ?declaredType .
-    ?declaredType rdfs:subClassOf* dcat:Dataset .
+    VALUES ?declaredType { dcat:Dataset cx:AASDataset cx:BIMDataset }
     OPTIONAL { ?dataset dct:identifier ?identifier . }
     OPTIONAL { ?dataset dct:title ?title . }
     OPTIONAL { ?dataset odrl:hasPolicy ?policy . ?policy a odrl:Offer . }
@@ -54,7 +53,7 @@ SELECT DISTINCT ?dataset ?identifier ?title ?declaredType ?graph ?policy
 WHERE {
   GRAPH ?graph {
     ?dataset a ?declaredType .
-    ?declaredType rdfs:subClassOf* dcat:Dataset .
+    VALUES ?declaredType { dcat:Dataset cx:AASDataset cx:BIMDataset }
     OPTIONAL { ?dataset dct:identifier ?identifier . }
     OPTIONAL { ?dataset dct:title ?title . }
     OPTIONAL { ?dataset odrl:hasPolicy ?policy . ?policy a odrl:Offer . }
@@ -74,7 +73,7 @@ SELECT DISTINCT ?dataset ?identifier ?title ?declaredType ?graph ?policy
 WHERE {
   GRAPH ?graph {
     ?dataset a ?declaredType .
-    ?declaredType rdfs:subClassOf* dcat:Dataset .
+    VALUES ?declaredType { dcat:Dataset cx:AASDataset cx:BIMDataset }
     ?dataset odrl:hasPolicy ?policy .
     ?policy a odrl:Offer .
     OPTIONAL { ?dataset dct:identifier ?identifier . }
@@ -84,4 +83,3 @@ WHERE {
 ORDER BY ?identifier ?dataset
 """
 )
-
