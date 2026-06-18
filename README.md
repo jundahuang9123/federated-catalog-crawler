@@ -66,6 +66,8 @@ data/
   catalogs/
   node-directory.json
 docs/
+  assets/
+    catalog-index-ui-preview.png
   catalog-index-ui-clickable.html
 tests/
 docker-compose.yml
@@ -150,6 +152,16 @@ Open the catalog index UI:
 ```text
 http://127.0.0.1:8000/
 ```
+
+## Catalog Index UI
+
+![Catalog index UI preview](docs/assets/catalog-index-ui-preview.png)
+
+The catalog index is a read-only UI over the discovery API. It shows the latest
+crawl status, dataset totals, type/connector/policy filters, and text search
+over the indexed catalog payload. Selecting a dataset opens the detail drawer,
+which fetches provider provenance from `GET /datasets/{id}/provider` and shows
+the note that catalog provenance is not authoritative membership registry data.
 
 A standalone clickable documentation snapshot is also available at:
 
