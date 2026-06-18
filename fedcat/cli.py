@@ -6,6 +6,7 @@ import typer
 
 from fedcat.config import default_settings, load_node_directory
 from fedcat.crawler.orchestrator import CrawlerOrchestrator, CrawlStatus
+from fedcat.crawler.status_store import clear_crawl_status, save_crawl_status
 from fedcat.discovery.service import DiscoveryService
 from fedcat.seams.sink import GraphDbSink, MemoryCatalogSink
 from fedcat.seams.source import MockCatalogSource
@@ -22,6 +23,7 @@ def crawl() -> None:
     nodes = load_node_directory(settings.node_directory_path).nodes
     orchestrator = CrawlerOrchestrator(MockCatalogSource(), GraphDbSink(settings), settings.identity)
     statuses = orchestrator.crawl(nodes)
+    save_crawl_status(statuses)
     _print_statuses(statuses)
 
 
@@ -33,6 +35,7 @@ def reset() -> None:
     sink = GraphDbSink(settings)
     for node in nodes:
         sink.clear_graph(node.connector_id)
+    clear_crawl_status()
     typer.echo(f"Cleared {len(nodes)} connector graphs.")
 
 
@@ -111,4 +114,3 @@ def _identifiers(datasets) -> list[str]:
 
 if __name__ == "__main__":
     app()
-

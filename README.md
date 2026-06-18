@@ -47,6 +47,8 @@ This keeps provider provenance available for discovery queries.
 ```text
 fedcat/
   config.py
+  ui/
+    index.html
   seams/
     source.py
     sink.py
@@ -123,6 +125,9 @@ Crawl mock catalogs into GraphDB:
 make crawl
 ```
 
+This also writes the latest connector crawl status to `data/crawl-status.json`,
+which is intentionally ignored by git.
+
 Query:
 
 ```bash
@@ -138,15 +143,27 @@ Start the JSON API:
 make api
 ```
 
+Open the catalog index UI:
+
+```text
+http://127.0.0.1:8000/
+```
+
 Routes:
 
 ```text
+GET /
 GET /datasets
 GET /datasets/by-type/BIMDataset
 GET /datasets/by-type/AASDataset
 GET /datasets/D1/provider
 GET /datasets/with-policy
+GET /status
 ```
+
+The UI is served by FastAPI from `fedcat/ui/` and only uses the discovery API
+over HTTP/JSON. It does not query GraphDB, construct SPARQL, or import any
+storage client.
 
 ## Mock Federation
 
@@ -255,4 +272,3 @@ This repo is complete for the prototype when:
 - Re-running crawl is idempotent.
 - Every dataset result carries its serving connector.
 - Discovery imports no HTTP or GraphDB client directly.
-

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class DatasetResult(BaseModel):
@@ -26,6 +26,7 @@ class ProviderResult(BaseModel):
         "It is not authoritative membership registry data."
     )
 
+
 class CrawlSummary(BaseModel):
     connector_id: str
     participant_id: str
@@ -35,3 +36,19 @@ class CrawlSummary(BaseModel):
     bim_count: int
     message: str
 
+
+class ConnectorStatusResult(BaseModel):
+    connector_id: str
+    participant_id: str
+    status: str
+    dataset_count: int
+    aas_count: int = 0
+    bim_count: int = 0
+    message: str = ""
+    warnings: list[str] = Field(default_factory=list)
+    last_seen: str | None = None
+
+
+class CrawlStatusResult(BaseModel):
+    last_crawl: str | None = None
+    connectors: list[ConnectorStatusResult] = Field(default_factory=list)

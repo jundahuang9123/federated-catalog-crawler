@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import ast
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fedcat.config import default_settings, load_node_directory
 from fedcat.crawler.orchestrator import CrawlerOrchestrator
+from fedcat.crawler.orchestrator import CrawlStatus
+from fedcat.crawler.status_store import clear_crawl_status, load_crawl_status, save_crawl_status
 from fedcat.discovery.service import DiscoveryService
 from fedcat.seams.sink import MemoryCatalogSink
 from fedcat.seams.source import MockCatalogSource
@@ -113,3 +116,70 @@ def test_sparql_prefixes_are_unique_for_graphdb():
     ]
 
     assert len(prefix_names) == len(set(prefix_names))
+
+
+def test_crawl_status_store_exposes_ui_shape(tmp_path):
+    status_path = tmp_path / "crawl-status.json"
+    timestamp = datetime(2026, 6, 18, 20, 24, tzinfo=timezone.utc)
+    statuses = [
+        CrawlStatus(
+            connector_id="connector-a",
+            participant_id="did:web:participants.example:construct-a",
+            status="ok",
+            dataset_count=3,
+            aas_count=1,
+            bim_count=1,
+            message="connector-a -> 3 datasets",
+            timestamp=timestamp,
+        ),
+        CrawlStatus(
+            connector_id="connector-d-dead",
+            participant_id="did:web:participants.example:construct-d",
+            status="unavailable",
+            dataset_count=0,
+            message="Mock node is marked dead",
+            timestamp=timestamp,
+        ),
+    ]
+
+    payload = save_crawl_status(statuses, status_path)
+
+    assert payload["last_crawl"] == "2026-06-18T20:24:00Z"
+    assert payload["connectors"][0]["last_seen"] == "2026-06-18T20:24:00Z"
+    assert payload["connectors"][1]["last_seen"] is None
+    assert load_crawl_status(status_path) == payload
+
+    clear_crawl_status(status_path)
+
+    assert load_crawl_status(status_path) == {"last_crawl": None, "connectors": []}
+
+
+def test_ui_stays_on_discovery_api_boundary():
+    ui_root = Path(__file__).resolve().parents[1] / "fedcat" / "ui"
+    ui_text = "\n".join(path.read_text(encoding="utf-8") for path in ui_root.glob("*"))
+
+    assert "fetch(`${API}/datasets`)" in ui_text
+    assert "fetch(`${API}/status`)" in ui_text
+    assert "/provider" in ui_text
+    assert "SPARQL" not in ui_text
+    assert "GraphDB" not in ui_text
+    assert "triplestore" not in ui_text.lower()
+
+
+def test_api_serves_status_and_static_ui(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from fedcat.discovery import api as discovery_api
+
+    monkeypatch.setattr(
+        discovery_api,
+        "load_crawl_status",
+        lambda: {"last_crawl": None, "connectors": []},
+    )
+    client = TestClient(discovery_api.app)
+
+    assert client.get("/status").json() == {"last_crawl": None, "connectors": []}
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Catalog Index" in response.text

@@ -5,8 +5,8 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+data/crawl-status.json
 dist/
 build/
 *.egg-info/
 .DS_Store
-

@@ -22,8 +22,8 @@ demo:
 	.venv/bin/fedcat demo
 
 api:
+	@echo "Discovery UI is expected at http://127.0.0.1:8000/"
 	.venv/bin/uvicorn fedcat.discovery.api:app --reload
 
 reset:
 	.venv/bin/fedcat reset
-
